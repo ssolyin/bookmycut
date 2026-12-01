@@ -1,0 +1,11 @@
+﻿random_password.db: Refreshing state... [id=none]
+kubernetes_labels.database_node: Refreshing state... [id=apiVersion=v1,kind=Node,name=bookmycut-m03]
+kubernetes_namespace.bookmycut: Refreshing state... [id=bookmycut]
+kubernetes_secret.db: Refreshing state... [id=bookmycut/bookmycut-db]
+kubernetes_service.postgres: Refreshing state... [id=bookmycut/postgres]
+kubernetes_stateful_set.postgres: Refreshing state... [id=bookmycut/postgres]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.

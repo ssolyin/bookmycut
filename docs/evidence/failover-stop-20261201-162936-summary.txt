@@ -1,0 +1,8 @@
+﻿
+===== Failover result (stop bookmycut-m02) =====
+Requests sent           : 593  (every ~100 ms)
+Failed requests         : 44
+Longest gap between OKs : 5619 ms  (starting 16:28:19.096)
+Normal interval is ~100-120 ms, so the outage seen by users is about the
+longest gap minus 100 ms.
+Answered by, after the disruption:
