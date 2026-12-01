@@ -31,6 +31,24 @@ jobs:
       - run: ruff check --output-format=github .
       - run: ruff format --check .
 
+  infra-lint:
+    name: Validate Terraform and Kubernetes manifests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v3
+      - name: terraform fmt
+        run: terraform -chdir=terraform fmt -check -recursive
+      - name: terraform validate
+        run: |
+          terraform -chdir=terraform init -backend=false -input=false
+          terraform -chdir=terraform validate
+      - name: kubeconform (strict, against the Kubernetes schemas)
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz
+          kubectl kustomize k8s > rendered.yaml
+          ./kubeconform -strict -summary rendered.yaml
+
   # ---- stage 2: tests against a real PostgreSQL --------------------------
   test:
     name: Test (pytest + PostgreSQL)
@@ -69,7 +87,7 @@ jobs:
   # ---- stage 3: build the image; push only from main ---------------------
   build:
     name: Build image (push on main)
-    needs: test
+    needs: [test, infra-lint]
     runs-on: ubuntu-latest
     permissions:
       contents: read
