@@ -1,0 +1,15 @@
+# Apply with: kubectl apply -k k8s
+# The namespace, DB Secret and PostgreSQL come from Terraform (terraform/).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: bookmycut
+resources:
+  - configmap.yaml
+  - deployment.yaml
+  - service.yaml
+  - pdb.yaml
+images:
+  # The version running in the cluster is whatever this says — a deploy is a
+  # commit that changes newTag to an image sha built by CI. Rollback = revert.
+  - name: ghcr.io/ssolyin/bookmycut
+    newTag: latest

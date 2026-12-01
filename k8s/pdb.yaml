@@ -1,0 +1,13 @@
+# `kubectl drain` respects this: it will not evict a pod if that would leave
+# fewer than 2 replicas serving.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bookmycut
+  labels:
+    app.kubernetes.io/name: bookmycut
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: bookmycut

@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bookmycut-config
+  labels:
+    app.kubernetes.io/name: bookmycut
+data:
+  # Matches the Service Terraform creates (terraform output db_host)
+  DB_HOST: postgres.bookmycut.svc.cluster.local
+  DB_PORT: "5432"
+  DB_NAME: bookmycut
+  SHOP_NAME: BookMyCut Barbers
+  BARBERS: Alex,Sam,Max
+  OPEN_HOUR: "9"
+  CLOSE_HOUR: "18"
+  SLOT_MINUTES: "30"
+  LOG_LEVEL: INFO
+  TZ: Europe/Kyiv
