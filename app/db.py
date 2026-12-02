@@ -6,15 +6,21 @@ from psycopg_pool import ConnectionPool
 
 log = logging.getLogger("bookmycut.db")
 
+# Bookings made through BookMyCut. Busy times that come from the shops' own
+# platforms are not stored here; the adapters are asked for them on each request.
 SCHEMA_SQL = """
-CREATE TABLE IF NOT EXISTS appointments (
+CREATE TABLE IF NOT EXISTS bookings (
     id             SERIAL PRIMARY KEY,
+    shop_id        TEXT        NOT NULL,
     barber         TEXT        NOT NULL,
     starts_at      TIMESTAMP   NOT NULL,
     customer_name  TEXT        NOT NULL,
     customer_phone TEXT        NOT NULL,
+    provider_ref   TEXT        NOT NULL,
     created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
-    CONSTRAINT one_customer_per_chair UNIQUE (barber, starts_at)
+    -- Constraint names are schema-wide; v1's appointments table already uses
+    -- one_customer_per_chair, so this one needs its own name.
+    CONSTRAINT bookings_one_customer_per_chair UNIQUE (shop_id, barber, starts_at)
 );
 """
 
