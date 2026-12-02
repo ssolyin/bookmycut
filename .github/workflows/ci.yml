@@ -8,9 +8,13 @@ on:
 permissions:
   contents: read
 
+# One group per event + branch, so a pull_request run can never share a group with
+# a push to main. (GitHub sometimes delivers pull_request runs after the PR is
+# merged; their github.ref is then main, and cancel-in-progress killed main's
+# image build twice.) Runs on main are never cancelled: each one publishes an image.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   IMAGE: ghcr.io/${{ github.repository }}
