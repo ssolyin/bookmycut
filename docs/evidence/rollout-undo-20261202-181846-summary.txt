@@ -1,0 +1,7 @@
+﻿===== Rollout under traffic (undo) =====
+Image before            : ghcr.io/ssolyin/bookmycut:b17bce842eda4a3bb88573c473fc66210b937ade
+Image after             : ghcr.io/ssolyin/bookmycut:f9b65383a943c318163ce519bd9f0a914ba03578
+Requests sent           : 278  (every ~100 ms)
+Failed requests         : 0
+Longest gap between OKs : 119 ms
+Pods that answered      : bookmycut-5556ff759f-wz7jq, bookmycut-5556ff759f-r8vfl, bookmycut-5556ff759f-6sdb8, bookmycut-5678975f8c-cpcmx, bookmycut-5678975f8c-5qwjh, bookmycut-5678975f8c-htn2h

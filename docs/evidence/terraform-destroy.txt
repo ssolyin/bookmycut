@@ -1,0 +1,383 @@
+﻿random_password.db: Refreshing state... [id=none]
+kubernetes_namespace.bookmycut: Refreshing state... [id=bookmycut]
+kubernetes_labels.database_node: Refreshing state... [id=apiVersion=v1,kind=Node,name=bookmycut-m03]
+kubernetes_secret.db: Refreshing state... [id=bookmycut/bookmycut-db]
+kubernetes_service.postgres: Refreshing state... [id=bookmycut/postgres]
+kubernetes_stateful_set.postgres: Refreshing state... [id=bookmycut/postgres]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  - destroy
+
+Terraform will perform the following actions:
+
+  # kubernetes_labels.database_node will be destroyed
+  - resource "kubernetes_labels" "database_node" {
+      - api_version   = "v1" -> null
+      - field_manager = "Terraform" -> null
+      - id            = "apiVersion=v1,kind=Node,name=bookmycut-m03" -> null
+      - kind          = "Node" -> null
+      - labels        = {
+          - "bookmycut/role" = "database"
+        } -> null
+
+      - metadata {
+          - name      = "bookmycut-m03" -> null
+            # (1 unchanged attribute hidden)
+        }
+    }
+
+  # kubernetes_namespace.bookmycut will be destroyed
+  - resource "kubernetes_namespace" "bookmycut" {
+      - id                               = "bookmycut" -> null
+      - wait_for_default_service_account = false -> null
+
+      - metadata {
+          - annotations      = {} -> null
+          - generation       = 0 -> null
+          - labels           = {
+              - "app.kubernetes.io/managed-by" = "terraform"
+              - "app.kubernetes.io/part-of"    = "bookmycut"
+              - "environment"                  = "local"
+            } -> null
+          - name             = "bookmycut" -> null
+          - resource_version = "706" -> null
+          - uid              = "57d356a8-d111-4bb3-a167-a99c56e49ac3" -> null
+            # (1 unchanged attribute hidden)
+        }
+    }
+
+  # kubernetes_secret.db will be destroyed
+  - resource "kubernetes_secret" "db" {
+      - binary_data_wo                 = (write-only attribute) -> null
+      - data                           = (sensitive value) -> null
+      - data_wo                        = (write-only attribute) -> null
+      - id                             = "bookmycut/bookmycut-db" -> null
+      - immutable                      = false -> null
+      - type                           = "Opaque" -> null
+      - wait_for_service_account_token = true -> null
+
+      - metadata {
+          - annotations      = {} -> null
+          - generation       = 0 -> null
+          - labels           = {
+              - "app.kubernetes.io/managed-by" = "terraform"
+              - "app.kubernetes.io/part-of"    = "bookmycut"
+              - "environment"                  = "local"
+            } -> null
+          - name             = "bookmycut-db" -> null
+          - namespace        = "bookmycut" -> null
+          - resource_version = "714" -> null
+          - uid              = "08e0fe80-7aef-44e3-8cef-8ad02f8dbf15" -> null
+            # (1 unchanged attribute hidden)
+        }
+    }
+
+  # kubernetes_service.postgres will be destroyed
+  - resource "kubernetes_service" "postgres" {
+      - id                     = "bookmycut/postgres" -> null
+      - status                 = [
+          - {
+              - load_balancer = [
+                  - {
+                      - ingress = []
+                    },
+                ]
+            },
+        ] -> null
+      - wait_for_load_balancer = true -> null
+
+      - metadata {
+          - annotations      = {} -> null
+          - generation       = 0 -> null
+          - labels           = {
+              - "app.kubernetes.io/managed-by" = "terraform"
+              - "app.kubernetes.io/name"       = "postgres"
+              - "app.kubernetes.io/part-of"    = "bookmycut"
+              - "environment"                  = "local"
+            } -> null
+          - name             = "postgres" -> null
+          - namespace        = "bookmycut" -> null
+          - resource_version = "711" -> null
+          - uid              = "06455118-452d-476f-bb48-1256fb5a4d17" -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - spec {
+          - allocate_load_balancer_node_ports = true -> null
+          - cluster_ip                        = "10.107.249.105" -> null
+          - cluster_ips                       = [
+              - "10.107.249.105",
+            ] -> null
+          - external_ips                      = [] -> null
+          - health_check_node_port            = 0 -> null
+          - internal_traffic_policy           = "Cluster" -> null
+          - ip_families                       = [
+              - "IPv4",
+            ] -> null
+          - ip_family_policy                  = "SingleStack" -> null
+          - load_balancer_source_ranges       = [] -> null
+          - publish_not_ready_addresses       = false -> null
+          - selector                          = {
+              - "app.kubernetes.io/name" = "postgres"
+            } -> null
+          - session_affinity                  = "None" -> null
+          - type                              = "ClusterIP" -> null
+            # (4 unchanged attributes hidden)
+
+          - port {
+              - name         = "postgres" -> null
+              - node_port    = 0 -> null
+              - port         = 5432 -> null
+              - protocol     = "TCP" -> null
+              - target_port  = "5432" -> null
+                # (1 unchanged attribute hidden)
+            }
+        }
+    }
+
+  # kubernetes_stateful_set.postgres will be destroyed
+  - resource "kubernetes_stateful_set" "postgres" {
+      - id               = "bookmycut/postgres" -> null
+      - wait_for_rollout = true -> null
+
+      - metadata {
+          - annotations      = {} -> null
+          - generation       = 1 -> null
+          - labels           = {
+              - "app.kubernetes.io/managed-by" = "terraform"
+              - "app.kubernetes.io/name"       = "postgres"
+              - "app.kubernetes.io/part-of"    = "bookmycut"
+              - "environment"                  = "local"
+            } -> null
+          - name             = "postgres" -> null
+          - namespace        = "bookmycut" -> null
+          - resource_version = "5739" -> null
+          - uid              = "c761e7e6-ebe8-423b-8c4a-e13b99aec222" -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - spec {
+          - min_ready_seconds      = 0 -> null
+          - pod_management_policy  = "OrderedReady" -> null
+          - replicas               = "1" -> null
+          - revision_history_limit = 0 -> null
+          - service_name           = "postgres" -> null
+
+          - persistent_volume_claim_retention_policy {
+              - when_deleted = "Retain" -> null
+              - when_scaled  = "Retain" -> null
+            }
+
+          - selector {
+              - match_labels = {
+                  - "app.kubernetes.io/name" = "postgres"
+                } -> null
+            }
+
+          - template {
+              - metadata {
+                  - annotations      = {} -> null
+                  - generation       = 0 -> null
+                  - labels           = {
+                      - "app.kubernetes.io/managed-by" = "terraform"
+                      - "app.kubernetes.io/name"       = "postgres"
+                      - "app.kubernetes.io/part-of"    = "bookmycut"
+                      - "environment"                  = "local"
+                    } -> null
+                    name             = null
+                    # (4 unchanged attributes hidden)
+                }
+              - spec {
+                  - active_deadline_seconds          = 0 -> null
+                  - automount_service_account_token  = true -> null
+                  - dns_policy                       = "ClusterFirst" -> null
+                  - enable_service_links             = true -> null
+                  - host_ipc                         = false -> null
+                  - host_network                     = false -> null
+                  - host_pid                         = false -> null
+                  - node_selector                    = {
+                      - "bookmycut/role" = "database"
+                    } -> null
+                  - restart_policy                   = "Always" -> null
+                  - scheduler_name                   = "default-scheduler" -> null
+                  - share_process_namespace          = false -> null
+                  - termination_grace_period_seconds = 30 -> null
+                    # (6 unchanged attributes hidden)
+
+                  - container {
+                      - args                       = [] -> null
+                      - command                    = [] -> null
+                      - image                      = "postgres:16-alpine" -> null
+                      - image_pull_policy          = "IfNotPresent" -> null
+                      - name                       = "postgres" -> null
+                      - stdin                      = false -> null
+                      - stdin_once                 = false -> null
+                      - termination_message_path   = "/dev/termination-log" -> null
+                      - termination_message_policy = "File" -> null
+                      - tty                        = false -> null
+                        # (1 unchanged attribute hidden)
+
+                      - env {
+                          - name  = "POSTGRES_DB" -> null
+                          - value = "bookmycut" -> null
+                        }
+                      - env {
+                          - name  = "POSTGRES_USER" -> null
+                            # (1 unchanged attribute hidden)
+
+                          - value_from {
+                              - secret_key_ref {
+                                  - key      = "DB_USER" -> null
+                                  - name     = "bookmycut-db" -> null
+                                  - optional = false -> null
+                                }
+                            }
+                        }
+                      - env {
+                          - name  = "POSTGRES_PASSWORD" -> null
+                            # (1 unchanged attribute hidden)
+
+                          - value_from {
+                              - secret_key_ref {
+                                  - key      = "DB_PASSWORD" -> null
+                                  - name     = "bookmycut-db" -> null
+                                  - optional = false -> null
+                                }
+                            }
+                        }
+                      - env {
+                          - name  = "PGDATA" -> null
+                          - value = "/var/lib/postgresql/data/pgdata" -> null
+                        }
+
+                      - liveness_probe {
+                          - failure_threshold     = 6 -> null
+                          - initial_delay_seconds = 20 -> null
+                          - period_seconds        = 10 -> null
+                          - success_threshold     = 1 -> null
+                          - timeout_seconds       = 1 -> null
+
+                          - exec {
+                              - command = [
+                                  - "sh",
+                                  - "-c",
+                                  - "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\"",
+                                ] -> null
+                            }
+                        }
+
+                      - port {
+                          - container_port = 5432 -> null
+                          - host_port      = 0 -> null
+                            name           = null
+                          - protocol       = "TCP" -> null
+                            # (1 unchanged attribute hidden)
+                        }
+
+                      - readiness_probe {
+                          - failure_threshold     = 3 -> null
+                          - initial_delay_seconds = 0 -> null
+                          - period_seconds        = 5 -> null
+                          - success_threshold     = 1 -> null
+                          - timeout_seconds       = 1 -> null
+
+                          - exec {
+                              - command = [
+                                  - "sh",
+                                  - "-c",
+                                  - "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\"",
+                                ] -> null
+                            }
+                        }
+
+                      - resources {
+                          - limits   = {
+                              - "cpu"    = "500m"
+                              - "memory" = "512Mi"
+                            } -> null
+                          - requests = {
+                              - "cpu"    = "100m"
+                              - "memory" = "128Mi"
+                            } -> null
+                        }
+
+                      - volume_mount {
+                          - mount_path        = "/var/lib/postgresql/data" -> null
+                          - mount_propagation = "None" -> null
+                          - name              = "data" -> null
+                          - read_only         = false -> null
+                            # (2 unchanged attributes hidden)
+                        }
+                    }
+                }
+            }
+
+          - volume_claim_template {
+              - metadata {
+                  - annotations      = {} -> null
+                  - generation       = 0 -> null
+                  - labels           = {} -> null
+                  - name             = "data" -> null
+                  - namespace        = "default" -> null
+                    # (3 unchanged attributes hidden)
+                }
+              - spec {
+                  - access_modes       = [
+                      - "ReadWriteOnce",
+                    ] -> null
+                  - volume_mode        = "Filesystem" -> null
+                    # (2 unchanged attributes hidden)
+
+                  - resources {
+                      - limits   = {} -> null
+                      - requests = {
+                          - "storage" = "1Gi"
+                        } -> null
+                    }
+                }
+            }
+        }
+    }
+
+  # random_password.db will be destroyed
+  - resource "random_password" "db" {
+      - bcrypt_hash = (sensitive value) -> null
+      - id          = "none" -> null
+      - length      = 24 -> null
+      - lower       = true -> null
+      - min_lower   = 0 -> null
+      - min_numeric = 0 -> null
+      - min_special = 0 -> null
+      - min_upper   = 0 -> null
+      - number      = true -> null
+      - numeric     = true -> null
+      - result      = (sensitive value) -> null
+      - special     = false -> null
+      - upper       = true -> null
+    }
+
+Plan: 0 to add, 0 to change, 6 to destroy.
+
+Changes to Outputs:
+  - db_host        = "postgres.bookmycut.svc.cluster.local" -> null
+  - db_password    = (sensitive value) -> null
+  - db_secret_name = "bookmycut-db" -> null
+  - namespace      = "bookmycut" -> null
+kubernetes_stateful_set.postgres: Destroying... [id=bookmycut/postgres]
+kubernetes_stateful_set.postgres: Destruction complete after 0s
+kubernetes_labels.database_node: Destroying... [id=apiVersion=v1,kind=Node,name=bookmycut-m03]
+kubernetes_secret.db: Destroying... [id=bookmycut/bookmycut-db]
+kubernetes_service.postgres: Destroying... [id=bookmycut/postgres]
+kubernetes_secret.db: Destruction complete after 0s
+kubernetes_service.postgres: Destruction complete after 0s
+kubernetes_labels.database_node: Destruction complete after 0s
+kubernetes_namespace.bookmycut: Destroying... [id=bookmycut]
+random_password.db: Destroying... [id=none]
+random_password.db: Destruction complete after 0s
+kubernetes_namespace.bookmycut: Still destroying... [id=bookmycut, 00m10s elapsed]
+kubernetes_namespace.bookmycut: Still destroying... [id=bookmycut, 00m20s elapsed]
+kubernetes_namespace.bookmycut: Still destroying... [id=bookmycut, 00m30s elapsed]
+kubernetes_namespace.bookmycut: Destruction complete after 33s
+
+Destroy complete! Resources: 6 destroyed.
