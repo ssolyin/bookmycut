@@ -1,8 +1,13 @@
 # BookMyCut
 
-Online booking for small barbershops: customers pick a barber and a free 30-minute
-slot, barbers see their day. Built as the final project of **SDT 316 (DevOps)** — the
-point of the project is the infrastructure under a deliberately tiny app.
+Every free barber slot in a Ukrainian city on one page, whichever booking platform
+each barbershop uses (Altegio, Booksy, Easyweek). BookMyCut merges their free times and
+books the chosen slot back into the shop's own platform. The platform adapters are
+**mocks with fictional shops**, because real access needs partner agreements (see the
+[product definition](docs/product-definition.md)).
+
+Built as the final project of **SDT 316 (DevOps)**. The point of the project is the
+infrastructure under a deliberately tiny app.
 
 - Product definition: [docs/product-definition.md](docs/product-definition.md)
 - Architecture: [docs/architecture.md](docs/architecture.md)
@@ -16,7 +21,7 @@ inside it, images built by GitHub Actions and pulled from GHCR.
 
 | Path | What |
 |---|---|
-| `app/` | FastAPI service + the single HTML booking page |
+| `app/` | FastAPI service, mock platform adapters (`providers.py`), the single HTML page |
 | `tests/` | pytest suite, runs against a real PostgreSQL |
 | `Dockerfile`, `.dockerignore` | Multi-stage, non-root, 103 MB Alpine image |
 | `docker-compose.yml` | App + PostgreSQL locally with one command |
@@ -29,10 +34,12 @@ inside it, images built by GitHub Actions and pulled from GHCR.
 
 | Method | Path | |
 |---|---|---|
-| GET | `/api/slots?barber=Alex&date=2026-12-10` | Free and taken slots |
-| POST | `/api/appointments` | Book `{barber, starts_at, customer_name, customer_phone}` → 201, or 409 if taken |
-| DELETE | `/api/appointments/{id}` | Cancel → 204 |
-| GET | `/api/appointments?date=…` | Barber's day view |
+| GET | `/api/search?city=Kyiv&date=2026-12-10&after=18:00` | Free slots across every shop in the city, earliest first |
+| POST | `/api/bookings` | Book `{shop_id, barber, starts_at, customer_name, customer_phone}` → 201 with the platform reference, or 409 if taken |
+| DELETE | `/api/bookings/{id}` | Cancel → 204 |
+| GET | `/api/cities`, `/api/shops?city=` | Catalogue |
+| GET | `/api/slots?shop=&barber=&date=` | One barber's day at one shop |
+| GET | `/api/bookings?date=…` | Operator view of bookings made through BookMyCut |
 | GET | `/healthz` | Liveness (process only) |
 | GET | `/readyz` | Readiness (checks the database) |
 | GET | `/` | Booking page |
@@ -109,5 +116,6 @@ minikube delete -p bookmycut
 ## Configuration
 
 All configuration is environment variables (ConfigMap / Secret in Kubernetes, `.env`
-in Compose): `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `SHOP_NAME`,
-`BARBERS` (comma-separated), `OPEN_HOUR`, `CLOSE_HOUR`, `SLOT_MINUTES`, `LOG_LEVEL`, `TZ`.
+in Compose): `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`,
+`ENABLED_PROVIDERS` (comma-separated adapters), `MOCK_BUSY_PERCENT` (share of slots the
+mocks report as taken), `SEARCH_LIMIT`, `LOG_LEVEL`, `TZ`.

@@ -12,15 +12,17 @@ def _env(name: str, default: str) -> str:
 
 @dataclass(frozen=True)
 class Settings:
-    shop_name: str = field(default_factory=lambda: _env("SHOP_NAME", "BookMyCut Barbers"))
-    barbers: tuple[str, ...] = field(
+    # Which booking-platform adapters are switched on (each is a mock for now).
+    providers: tuple[str, ...] = field(
         default_factory=lambda: tuple(
-            b.strip() for b in _env("BARBERS", "Alex,Sam,Max").split(",") if b.strip()
+            p.strip()
+            for p in _env("ENABLED_PROVIDERS", "altegio,booksy,easyweek").split(",")
+            if p.strip()
         )
     )
-    open_hour: int = field(default_factory=lambda: int(_env("OPEN_HOUR", "9")))
-    close_hour: int = field(default_factory=lambda: int(_env("CLOSE_HOUR", "18")))
-    slot_minutes: int = field(default_factory=lambda: int(_env("SLOT_MINUTES", "30")))
+    # Share of slots the mock adapters report as already taken in the shop's system.
+    mock_busy_percent: int = field(default_factory=lambda: int(_env("MOCK_BUSY_PERCENT", "40")))
+    search_limit: int = field(default_factory=lambda: int(_env("SEARCH_LIMIT", "40")))
     log_level: str = field(default_factory=lambda: _env("LOG_LEVEL", "INFO"))
 
     db_host: str = field(default_factory=lambda: _env("DB_HOST", "localhost"))

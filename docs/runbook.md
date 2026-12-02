@@ -73,7 +73,7 @@ appointment id.
 ```powershell
 kubectl -n bookmycut get pods -l app.kubernetes.io/name=postgres -o wide
 kubectl -n bookmycut logs statefulset/postgres --tail=50
-kubectl -n bookmycut exec -it postgres-0 -- psql -U bookmycut -c "select count(*) from appointments;"
+kubectl -n bookmycut exec -it postgres-0 -- psql -U bookmycut -c "select count(*) from bookings;"
 kubectl -n bookmycut get endpoints bookmycut postgres
 ```
 
