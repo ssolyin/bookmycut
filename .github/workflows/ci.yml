@@ -103,7 +103,7 @@ jobs:
           load: true
           tags: bookmycut:ci
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-to: type=gha,mode=max,ignore-error=true # a read-only token must not fail the build
 
       - name: Smoke test the image
         run: |
