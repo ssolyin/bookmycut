@@ -11,7 +11,7 @@ os.environ.setdefault("DB_PORT", "5432")
 os.environ.setdefault("DB_NAME", "bookmycut")
 os.environ.setdefault("DB_USER", "bookmycut")
 os.environ.setdefault("DB_PASSWORD", "localdev-only")
-os.environ.setdefault("BARBERS", "Alex,Sam")
+os.environ.setdefault("MOCK_BUSY_PERCENT", "40")
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -25,5 +25,5 @@ def client():
         db = app.state.db
         db.ensure_schema()
         with db.pool.connection() as conn:
-            conn.execute("TRUNCATE appointments RESTART IDENTITY")
+            conn.execute("TRUNCATE bookings RESTART IDENTITY")
         yield c
