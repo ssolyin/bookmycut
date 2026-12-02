@@ -1,0 +1,6 @@
+# Only the app code and requirements.txt belong in the build context.
+**
+!app/
+!requirements.txt
+**/__pycache__
+**/*.pyc

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BookMyCut</title>
+<style>
+  :root { --bg:#f6f3ee; --card:#fff; --ink:#1d1b19; --muted:#6f6a64; --accent:#b4532a; --line:#e4ded6; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:24px 16px 8px; max-width:760px; margin:auto; }
+  h1 { margin:0; font-size:28px; } h1 span { color:var(--accent); }
+  .sub { color:var(--muted); margin-top:4px; }
+  main { max-width:760px; margin:auto; padding:8px 16px 40px; display:grid; gap:16px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  h2 { margin:0 0 12px; font-size:18px; }
+  label { display:block; font-size:13px; color:var(--muted); margin-bottom:4px; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; } .row > div { flex:1 1 160px; }
+  select, input { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; }
+  .slots { display:grid; grid-template-columns:repeat(auto-fill,minmax(72px,1fr)); gap:8px; margin-top:12px; }
+  .slot { padding:8px 0; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; font:inherit; }
+  .slot:disabled { color:#bbb; background:#f2f0ec; cursor:not-allowed; text-decoration:line-through; }
+  .slot.chosen { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button.primary { margin-top:12px; padding:10px 16px; border:0; border-radius:8px; background:var(--accent); color:#fff; font:inherit; cursor:pointer; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td, th { text-align:left; padding:6px 4px; border-bottom:1px solid var(--line); }
+  .link { background:none; border:0; color:var(--accent); cursor:pointer; font:inherit; padding:0; }
+  #msg { min-height:20px; margin-top:8px; font-size:14px; }
+  .err { color:#b00020; } .ok { color:#1b7a3a; }
+  footer { text-align:center; color:var(--muted); font-size:12px; padding-bottom:24px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Book<span>My</span>Cut</h1>
+  <div class="sub" id="shop">Loading…</div>
+</header>
+<main>
+  <section>
+    <h2>1. Pick a barber and a day</h2>
+    <div class="row">
+      <div><label for="barber">Barber</label><select id="barber"></select></div>
+      <div><label for="day">Date</label><input id="day" type="date"></div>
+    </div>
+    <div class="slots" id="slots"></div>
+  </section>
+  <section>
+    <h2>2. Your details</h2>
+    <div class="row">
+      <div><label for="name">Name</label><input id="name" maxlength="80" placeholder="Jordan"></div>
+      <div><label for="phone">Phone</label><input id="phone" placeholder="+380 50 123 4567"></div>
+    </div>
+    <button class="primary" id="book">Book slot</button>
+    <div id="msg"></div>
+  </section>
+  <section>
+    <h2>Barber's day</h2>
+    <table><thead><tr><th>Time</th><th>Barber</th><th>Customer</th><th></th></tr></thead>
+      <tbody id="day-list"></tbody></table>
+  </section>
+</main>
+<footer>Served by pod <code id="pod">?</code></footer>
+<script>
+const $ = (id) => document.getElementById(id);
+let chosen = null;
+
+function msg(text, cls) { $("msg").textContent = text; $("msg").className = cls || ""; }
+
+async function api(path, opts) {
+  const res = await fetch(path, opts);
+  $("pod").textContent = res.headers.get("X-Served-By") || "?";
+  if (res.status === 204) return null;
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "request failed (" + res.status + ")");
+  return data;
+}
+
+async function loadSlots() {
+  chosen = null;
+  const data = await api(`/api/slots?barber=${encodeURIComponent($("barber").value)}&date=${$("day").value}`);
+  $("slots").innerHTML = "";
+  for (const s of data.slots) {
+    const b = document.createElement("button");
+    b.className = "slot"; b.textContent = s.start; b.disabled = !s.available;
+    b.onclick = () => { document.querySelectorAll(".slot").forEach(x => x.classList.remove("chosen")); b.classList.add("chosen"); chosen = s.start; };
+    $("slots").appendChild(b);
+  }
+  await loadDay();
+}
+
+async function loadDay() {
+  const rows = await api(`/api/appointments?date=${$("day").value}`);
+  $("day-list").innerHTML = rows.length ? "" : '<tr><td colspan="4">No bookings yet.</td></tr>';
+  for (const a of rows) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${a.starts_at.slice(11,16)}</td><td></td><td></td><td><button class="link">Cancel</button></td>`;
+    tr.children[1].textContent = a.barber; tr.children[2].textContent = a.customer_name;
+    tr.querySelector("button").onclick = async () => { await api(`/api/appointments/${a.id}`, { method: "DELETE" }); msg("Appointment cancelled.", "ok"); loadSlots(); };
+    $("day-list").appendChild(tr);
+  }
+}
+
+$("book").onclick = async () => {
+  if (!chosen) return msg("Pick a free slot first.", "err");
+  try {
+    await api("/api/appointments", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ barber: $("barber").value, starts_at: `${$("day").value}T${chosen}:00`,
+        customer_name: $("name").value.trim(), customer_phone: $("phone").value.trim() }) });
+    msg(`Booked ${chosen} with ${$("barber").value}. See you then!`, "ok");
+    loadSlots();
+  } catch (e) { msg(e.message, "err"); }
+};
+
+(async () => {
+  const cfg = await api("/api/config");
+  $("shop").textContent = `${cfg.shop_name} · open ${cfg.open_hour}:00–${cfg.close_hour}:00`;
+  for (const b of cfg.barbers) $("barber").add(new Option(b, b));
+  const t = new Date(); t.setDate(t.getDate() + 1);
+  $("day").value = t.toISOString().slice(0, 10);
+  $("barber").onchange = loadSlots; $("day").onchange = loadSlots;
+  loadSlots().catch(e => msg(e.message, "err"));
+})();
+</script>
+</body>
+</html>
