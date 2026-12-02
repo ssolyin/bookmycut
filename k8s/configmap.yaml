@@ -9,10 +9,9 @@ data:
   DB_HOST: postgres.bookmycut.svc.cluster.local
   DB_PORT: "5432"
   DB_NAME: bookmycut
-  SHOP_NAME: BookMyCut Barbers
-  BARBERS: Alex,Sam,Max
-  OPEN_HOUR: "9"
-  CLOSE_HOUR: "18"
-  SLOT_MINUTES: "30"
+  # Booking-platform adapters to load. All are mocks until partner access exists.
+  ENABLED_PROVIDERS: altegio,booksy,easyweek
+  MOCK_BUSY_PERCENT: "40"
+  SEARCH_LIMIT: "40"
   LOG_LEVEL: INFO
   TZ: Europe/Kyiv
