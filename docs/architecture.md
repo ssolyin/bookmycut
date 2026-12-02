@@ -59,8 +59,22 @@ one of the **Ready** app pods (any node) → FastAPI → PostgreSQL through the
 The split is deliberate: Terraform owns the long-lived, stateful pieces that change
 rarely, while the app manifests change with every release and are applied from git.
 
+## Inside the app
+
+```
+GET /api/search ─► for each shop in the city ─► provider adapter (mock Altegio/Booksy/Easyweek)
+                                               └► busy times from the shop's platform
+                 ─► minus bookings already made through BookMyCut (PostgreSQL)
+                 ─► free slots, merged and sorted by time
+POST /api/bookings ─► adapter.forward_booking() (platform reference) ─► INSERT into bookings
+```
+
+The shop's platform is the source of truth for its calendar. BookMyCut only stores the
+bookings it made itself.
+
 ## Where state lives
 
-All state is the `appointments` table in PostgreSQL, on a 1 GiB PersistentVolume
-(minikube's hostPath provisioner) on node `bookmycut-m03`. The app pods are
-stateless, so any replica can serve any request and pods can be killed freely.
+All state is the `bookings` table in PostgreSQL, on a 1 GiB PersistentVolume
+(minikube's hostPath provisioner) on node `bookmycut-m03`. The mock adapters are
+deterministic code with no state of their own. The app pods are stateless, so any
+replica can serve any request and pods can be killed freely.

@@ -6,7 +6,15 @@
 ## 0. Origin of the code
 
 The application was written new for this course. It was kept deliberately small
-(one table, three booking operations) because the grade is for the infrastructure.
+(one table, three core operations: search, book, cancel) because the grade is for the
+infrastructure.
+
+**Product:** an aggregator of free barber slots across Ukrainian barbershops that already
+use booking platforms (Altegio, Booksy, Easyweek). Real platform access needs partner
+agreements, so the platform adapters are **mocks over six fictional shops**. They are
+deterministic, so every replica sees the same data. The first version (PR 1) was a
+single-shop booking page; PR 3 reshaped it into the aggregator. The infrastructure did
+not change: same image, pipeline, Terraform and manifests, apart from the ConfigMap.
 
 ## 1. Product & architecture
 

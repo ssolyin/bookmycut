@@ -2,61 +2,80 @@
 
 ## What it is
 
-BookMyCut is an online booking page for small, independent barbershops (1–5 chairs).
-A customer opens the shop's link, picks a barber and a day, sees the free 30-minute
-slots and books one. The barber sees the day's appointments on the same page and
-customers can cancel their own booking.
+BookMyCut puts **every free barber slot in a Ukrainian city on one page**, whichever
+booking system each barbershop uses.
 
-The business model is a flat subscription paid by the shop (≈ €15 per month per
-shop). Customers never pay BookMyCut.
+Ukrainian barbershops already take online bookings through platforms such as
+**Altegio, Booksy or Easyweek**, each on its own website or app. A customer who just
+wants "a haircut in Kyiv tonight after 18:00" has to open five sites. BookMyCut asks
+each shop's platform for its free times, merges them, sorts them by time and price,
+and books the chosen slot **back into the shop's own platform**. The shop keeps
+working in the tool it already knows; BookMyCut is an extra sales channel.
+
+**Business model:** a commission per booking made through BookMyCut (for example
+40 ₴ per booking), paid by the shop. Shops pay nothing unless we bring them a customer.
 
 ## Users
 
 | User | What they do |
 |---|---|
-| **Customer** | Finds a free slot with their preferred barber, books it, cancels if plans change. |
-| **Barber** | Checks the day's list between cuts; relies on it instead of a paper book. |
-| **Shop owner** | Pays the subscription; cares that the chairs are full and no-shows are low. |
+| **Customer** | Picks a city, a day and a time; sees free slots from every shop; books in one click. |
+| **Barbershop** | Connects its existing Altegio/Booksy/Easyweek account once; receives bookings in that system as usual. |
+| **BookMyCut operator** | Watches bookings and integrations; handles cancellations and disputes. |
 
 ## Core entities
 
 | Entity | Meaning | In the MVP |
 |---|---|---|
-| **Barbershop** | The tenant that pays for the service | Single shop, configured via ConfigMap |
-| **Barber** | A person with a chair and working hours | List in configuration (`BARBERS`) |
-| **Service** | Haircut, beard trim… with a duration | One service: 30-minute slot |
-| **Customer** | Name + phone of the person booking | Stored on the appointment |
-| **Appointment** | Barber + start time + customer | **The one database table** |
+| **Booking platform** (provider) | Altegio, Booksy, Easyweek: the shop's system of record | Mock adapters (`app/providers.py`) |
+| **Barbershop** | A shop on one platform, in one city, with prices and hours | 6 fictional shops in 5 cities |
+| **Barber** | A person whose calendar lives in the shop's platform | Part of the shop record |
+| **Slot** | A 30-minute time with one barber; free or busy | Computed: platform busy times + our bookings |
+| **Booking** | A slot booked through BookMyCut, with the platform's reference | **The one database table** (`bookings`) |
+
+**Mock data, and why.** Real integrations need a partner token from each platform and
+each shop's consent. That is a business-development step, not something to fake. The
+adapters return a deterministic "busy" schedule per shop, barber and slot (so the data
+is the same on every replica and after restarts), and "forward" a booking by returning
+a platform reference. Replacing a mock with a real adapter means implementing the same
+two methods (`busy_slots`, `forward_booking`) against the platform's API.
 
 ## What breaks if BookMyCut is down for one hour
 
-A barbershop's income is the number of chairs that are occupied. A one-hour outage,
-especially on a Friday evening or Saturday morning when most bookings happen:
+- **Revenue stops.** Every booking that would have gone through BookMyCut in that hour
+  is a lost commission, and on a Friday evening that is the busiest hour of the week.
+- **Customers go back to the platforms** they used before, and many never return:
+  an aggregator's only value is being the first place people check.
+- **Shops lose trust.** They connected their calendars because we promised extra
+  customers. Empty chairs during an outage are a reason to disconnect.
+- **Stale data is worse than no data.** If the platform sync works but our database is
+  unhealthy, we could show slots that are already gone. That is why a pod that cannot
+  reach the database is taken out of traffic (readiness) rather than left answering.
 
-- **Lost bookings → empty chairs.** Customers who cannot book go to the next shop on
-  Google Maps. A 3-chair shop doing 2 cuts/hour/chair at €20 loses up to **€120 in
-  that hour**, plus the customers who never come back.
-- **Phones ring during cuts.** Customers call instead, so barbers stop cutting to
-  answer, which slows down every appointment that *did* happen.
-- **Double-booking risk.** Barbers fall back to paper or memory, and when the service
-  comes back two people turn up for the same slot.
-- **Trust in the product.** The shop pays a subscription precisely so this does not
-  happen; one bad Saturday is a reason to cancel the subscription.
-
-This is the argument for everything in the infrastructure: several replicas spread
-across nodes, health checks that take broken pods out of rotation, an automated
-pipeline so a bad build never reaches the shop, and a runbook for when it still fails.
+The shops' own platforms keep working when we are down, so this is lost business for
+BookMyCut, not a total outage for the shops. That difference is exactly why the
+infrastructure focuses on keeping *our* service available: several replicas on several
+nodes, health checks, and a pipeline that stops a broken build before it ships.
 
 ## Operations implemented
 
 | # | Operation | Endpoint |
 |---|---|---|
-| 1 | See free slots for a barber on a date | `GET /api/slots?barber=&date=` |
-| 2 | Book an appointment (rejects double-booking with 409) | `POST /api/appointments` |
-| 3 | Cancel an appointment | `DELETE /api/appointments/{id}` |
+| 1 | Search free slots across all shops in a city, earliest first | `GET /api/search?city=&date=&after=` |
+| 2 | Book a slot (forwarded to the shop's platform; 409 if taken) | `POST /api/bookings` |
+| 3 | Cancel a booking | `DELETE /api/bookings/{id}` |
 
-Supporting endpoints: `GET /api/appointments?date=` (barber's day view), `GET /healthz`
-(liveness), `GET /readyz` (readiness, checks the database), `GET /` (booking page).
+Supporting: `GET /api/cities`, `GET /api/shops`, `GET /api/slots` (one barber's day),
+`GET /api/bookings?date=` (operator view), `GET /healthz`, `GET /readyz`, `GET /` (page).
+
+## Roadmap (not built)
+
+1. Real Altegio adapter via its partner API, then Booksy and Easyweek.
+2. A sync worker that caches platform availability every few minutes, instead of
+   asking per request.
+3. Booking confirmations and reminders through Viber or Telegram.
+4. A data-processing agreement with each shop (customer names and phones are personal
+   data under Ukrainian law).
 
 ## Origin of the code
 
