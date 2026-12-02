@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bookmycut-config
+  labels:
+    app.kubernetes.io/name: bookmycut
+data:
+  # Matches the Service Terraform creates (terraform output db_host)
+  DB_HOST: postgres.bookmycut.svc.cluster.local
+  DB_PORT: "5432"
+  DB_NAME: bookmycut
+  # Booking-platform adapters to load. All are mocks until partner access exists.
+  ENABLED_PROVIDERS: altegio,booksy,easyweek
+  MOCK_BUSY_PERCENT: "40"
+  SEARCH_LIMIT: "40"
+  LOG_LEVEL: INFO
+  TZ: Europe/Kyiv

@@ -5,64 +5,76 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BookMyCut</title>
 <style>
-  :root { --bg:#f6f3ee; --card:#fff; --ink:#1d1b19; --muted:#6f6a64; --accent:#b4532a; --line:#e4ded6; }
+  :root { --bg:#f6f3ee; --card:#fff; --ink:#1d1b19; --muted:#6f6a64; --accent:#b4532a; --line:#e4ded6; --chip:#f1ebe3; }
   * { box-sizing: border-box; }
   body { margin:0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background:var(--bg); color:var(--ink); }
-  header { padding:24px 16px 8px; max-width:760px; margin:auto; }
+  header, main { max-width:820px; margin:auto; padding:0 16px; }
+  header { padding-top:24px; }
   h1 { margin:0; font-size:28px; } h1 span { color:var(--accent); }
-  .sub { color:var(--muted); margin-top:4px; }
-  main { max-width:760px; margin:auto; padding:8px 16px 40px; display:grid; gap:16px; }
+  .sub { color:var(--muted); margin:4px 0 16px; }
+  main { display:grid; gap:16px; padding-bottom:40px; }
   section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
   h2 { margin:0 0 12px; font-size:18px; }
   label { display:block; font-size:13px; color:var(--muted); margin-bottom:4px; }
-  .row { display:flex; gap:12px; flex-wrap:wrap; } .row > div { flex:1 1 160px; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; } .row > div { flex:1 1 150px; }
   select, input { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; }
-  .slots { display:grid; grid-template-columns:repeat(auto-fill,minmax(72px,1fr)); gap:8px; margin-top:12px; }
-  .slot { padding:8px 0; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; font:inherit; }
-  .slot:disabled { color:#bbb; background:#f2f0ec; cursor:not-allowed; text-decoration:line-through; }
-  .slot.chosen { background:var(--accent); color:#fff; border-color:var(--accent); }
-  button.primary { margin-top:12px; padding:10px 16px; border:0; border-radius:8px; background:var(--accent); color:#fff; font:inherit; cursor:pointer; }
+  .result { display:grid; grid-template-columns:64px 1fr auto; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); }
+  .result:last-child { border-bottom:0; }
+  .time { font-size:20px; font-weight:600; }
+  .shop { font-weight:600; } .meta { color:var(--muted); font-size:13px; margin-top:2px; }
+  .chip { display:inline-block; font-size:11px; background:var(--chip); border-radius:999px; padding:2px 8px; margin-left:6px; color:var(--muted); vertical-align:middle; }
+  button { font:inherit; cursor:pointer; }
+  .book { padding:8px 14px; border:0; border-radius:8px; background:var(--accent); color:#fff; }
+  .form { grid-column:1 / -1; display:flex; gap:8px; flex-wrap:wrap; background:var(--chip); padding:10px; border-radius:8px; }
+  .form input { flex:1 1 160px; }
+  .link { background:none; border:0; color:var(--accent); padding:0; }
+  .empty { color:var(--muted); }
+  #msg { min-height:20px; font-size:14px; }
+  .err { color:#b00020; } .ok { color:#1b7a3a; }
+  .shops { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:10px; }
+  .shopcard { border:1px solid var(--line); border-radius:10px; padding:10px; font-size:14px; }
   table { width:100%; border-collapse:collapse; font-size:14px; }
   td, th { text-align:left; padding:6px 4px; border-bottom:1px solid var(--line); }
-  .link { background:none; border:0; color:var(--accent); cursor:pointer; font:inherit; padding:0; }
-  #msg { min-height:20px; margin-top:8px; font-size:14px; }
-  .err { color:#b00020; } .ok { color:#1b7a3a; }
+  .note { font-size:12px; color:var(--muted); }
   footer { text-align:center; color:var(--muted); font-size:12px; padding-bottom:24px; }
 </style>
 </head>
 <body>
 <header>
   <h1>Book<span>My</span>Cut</h1>
-  <div class="sub" id="shop">Loading…</div>
+  <div class="sub">Every free barber slot in your city, in one place, whichever booking system the shop uses.</div>
 </header>
 <main>
   <section>
-    <h2>1. Pick a barber and a day</h2>
     <div class="row">
-      <div><label for="barber">Barber</label><select id="barber"></select></div>
+      <div><label for="city">City</label><select id="city"></select></div>
       <div><label for="day">Date</label><input id="day" type="date"></div>
+      <div><label for="after">From</label><input id="after" type="time" value="09:00"></div>
     </div>
-    <div class="slots" id="slots"></div>
   </section>
+
   <section>
-    <h2>2. Your details</h2>
-    <div class="row">
-      <div><label for="name">Name</label><input id="name" maxlength="80" placeholder="Jordan"></div>
-      <div><label for="phone">Phone</label><input id="phone" placeholder="+380 50 123 4567"></div>
-    </div>
-    <button class="primary" id="book">Book slot</button>
+    <h2>Earliest free slots</h2>
     <div id="msg"></div>
+    <div id="results"></div>
   </section>
+
   <section>
-    <h2>Barber's day</h2>
-    <table><thead><tr><th>Time</th><th>Barber</th><th>Customer</th><th></th></tr></thead>
-      <tbody id="day-list"></tbody></table>
+    <h2>Shops in <span id="city-name"></span></h2>
+    <div class="shops" id="shops"></div>
+    <p class="note">Shops and their busy times come from mock Altegio / Booksy / Easyweek adapters. All shops are fictional.</p>
+  </section>
+
+  <section>
+    <h2>Booked through BookMyCut on this day</h2>
+    <table><thead><tr><th>Time</th><th>Shop</th><th>Barber</th><th>Customer</th><th>Platform ref</th><th></th></tr></thead>
+      <tbody id="bookings"></tbody></table>
   </section>
 </main>
 <footer>Served by pod <code id="pod">?</code></footer>
 <script>
 const $ = (id) => document.getElementById(id);
-let chosen = null;
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 function msg(text, cls) { $("msg").textContent = text; $("msg").className = cls || ""; }
 
@@ -75,50 +87,72 @@ async function api(path, opts) {
   return data;
 }
 
-async function loadSlots() {
-  chosen = null;
-  const data = await api(`/api/slots?barber=${encodeURIComponent($("barber").value)}&date=${$("day").value}`);
-  $("slots").innerHTML = "";
-  for (const s of data.slots) {
-    const b = document.createElement("button");
-    b.className = "slot"; b.textContent = s.start; b.disabled = !s.available;
-    b.onclick = () => { document.querySelectorAll(".slot").forEach(x => x.classList.remove("chosen")); b.classList.add("chosen"); chosen = s.start; };
-    $("slots").appendChild(b);
+async function search() {
+  const q = `city=${encodeURIComponent($("city").value)}&date=${$("day").value}&after=${$("after").value || "00:00"}`;
+  const data = await api(`/api/search?${q}`);
+  const box = $("results");
+  box.innerHTML = data.results.length ? "" : '<p class="empty">No free slots, so try another day.</p>';
+  for (const r of data.results) {
+    const div = document.createElement("div");
+    div.className = "result";
+    div.innerHTML = `
+      <div class="time">${esc(r.time)}</div>
+      <div><div class="shop">${esc(r.shop.name)}<span class="chip">via ${esc(r.shop.provider)}</span></div>
+        <div class="meta">${esc(r.barber)} · ${esc(r.shop.address)} · ${r.shop.price_uah} ₴</div></div>
+      <button class="book">Book</button>`;
+    div.querySelector(".book").onclick = () => openForm(div, r);
+    box.appendChild(div);
   }
-  await loadDay();
 }
 
-async function loadDay() {
-  const rows = await api(`/api/appointments?date=${$("day").value}`);
-  $("day-list").innerHTML = rows.length ? "" : '<tr><td colspan="4">No bookings yet.</td></tr>';
-  for (const a of rows) {
+function openForm(div, r) {
+  document.querySelectorAll(".form").forEach(f => f.remove());
+  const f = document.createElement("div");
+  f.className = "form";
+  f.innerHTML = `<input placeholder="Your name" maxlength="80"><input placeholder="+380 50 123 4567"><button class="book">Confirm ${esc(r.time)}</button>`;
+  const [name, phone] = f.querySelectorAll("input");
+  f.querySelector("button").onclick = async () => {
+    try {
+      const b = await api("/api/bookings", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ shop_id: r.shop.id, barber: r.barber, starts_at: r.starts_at,
+          customer_name: name.value.trim(), customer_phone: phone.value.trim() }) });
+      msg(`Booked ${b.starts_at.slice(11,16)} at ${b.shop_name} with ${b.barber}, confirmed in ${b.provider} (${b.provider_ref}).`, "ok");
+      refresh();
+    } catch (e) { msg(e.message, "err"); }
+  };
+  div.appendChild(f);
+  name.focus();
+}
+
+async function loadShops() {
+  $("city-name").textContent = $("city").value;
+  const shops = await api(`/api/shops?city=${encodeURIComponent($("city").value)}`);
+  $("shops").innerHTML = shops.map(s => `<div class="shopcard"><div class="shop">${esc(s.name)}<span class="chip">${esc(s.provider)}</span></div>
+    <div class="meta">${esc(s.address)}<br>${esc(s.hours)} · from ${s.price_uah} ₴<br>Barbers: ${s.barbers.map(esc).join(", ")}</div></div>`).join("");
+}
+
+async function loadBookings() {
+  const rows = await api(`/api/bookings?date=${$("day").value}`);
+  $("bookings").innerHTML = rows.length ? "" : '<tr><td colspan="6" class="empty">None yet.</td></tr>';
+  for (const b of rows) {
     const tr = document.createElement("tr");
-    tr.innerHTML = `<td>${a.starts_at.slice(11,16)}</td><td></td><td></td><td><button class="link">Cancel</button></td>`;
-    tr.children[1].textContent = a.barber; tr.children[2].textContent = a.customer_name;
-    tr.querySelector("button").onclick = async () => { await api(`/api/appointments/${a.id}`, { method: "DELETE" }); msg("Appointment cancelled.", "ok"); loadSlots(); };
-    $("day-list").appendChild(tr);
+    tr.innerHTML = `<td>${esc(b.starts_at.slice(11,16))}</td><td>${esc(b.shop_name)}</td><td>${esc(b.barber)}</td>
+      <td>${esc(b.customer_name)}</td><td><code>${esc(b.provider_ref)}</code></td><td><button class="link">Cancel</button></td>`;
+    tr.querySelector("button").onclick = async () => { await api(`/api/bookings/${b.id}`, { method: "DELETE" }); msg("Booking cancelled.", "ok"); refresh(); };
+    $("bookings").appendChild(tr);
   }
 }
 
-$("book").onclick = async () => {
-  if (!chosen) return msg("Pick a free slot first.", "err");
-  try {
-    await api("/api/appointments", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ barber: $("barber").value, starts_at: `${$("day").value}T${chosen}:00`,
-        customer_name: $("name").value.trim(), customer_phone: $("phone").value.trim() }) });
-    msg(`Booked ${chosen} with ${$("barber").value}. See you then!`, "ok");
-    loadSlots();
-  } catch (e) { msg(e.message, "err"); }
-};
+function refresh() { return Promise.all([search(), loadShops(), loadBookings()]).catch(e => msg(e.message, "err")); }
 
 (async () => {
-  const cfg = await api("/api/config");
-  $("shop").textContent = `${cfg.shop_name} · open ${cfg.open_hour}:00–${cfg.close_hour}:00`;
-  for (const b of cfg.barbers) $("barber").add(new Option(b, b));
+  const cities = await api("/api/cities");
+  for (const c of cities) $("city").add(new Option(c, c));
+  if (cities.includes("Kyiv")) $("city").value = "Kyiv";
   const t = new Date(); t.setDate(t.getDate() + 1);
   $("day").value = t.toISOString().slice(0, 10);
-  $("barber").onchange = loadSlots; $("day").onchange = loadSlots;
-  loadSlots().catch(e => msg(e.message, "err"));
+  ["city", "day", "after"].forEach(id => $(id).onchange = () => { msg(""); refresh(); });
+  refresh();
 })();
 </script>
 </body>

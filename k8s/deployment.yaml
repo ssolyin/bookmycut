@@ -1,0 +1,92 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookmycut
+  labels:
+    app.kubernetes.io/name: bookmycut
+spec:
+  # 3 replicas on 3 nodes: draining any one node still leaves 2 serving,
+  # which is what the PodDisruptionBudget (minAvailable: 2) guarantees.
+  replicas: 3
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: bookmycut
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0 # never drop below 3 serving pods during a deploy
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: bookmycut
+    spec:
+      # One replica per node. nodeTaintsPolicy: Honor ignores cordoned nodes,
+      # so a pod evicted by `kubectl drain` can land on the remaining nodes.
+      # matchLabelKeys: spread each ReplicaSet on its own; without it the old
+      # pods still count during a rolling update and two new ones end up together.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          nodeTaintsPolicy: Honor
+          matchLabelKeys: ["pod-template-hash"]
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: bookmycut
+      terminationGracePeriodSeconds: 20
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: ghcr.io/ssolyin/bookmycut:latest # pinned to a commit sha by kustomization.yaml
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: bookmycut-config
+            - secretRef:
+                name: bookmycut-db # created by Terraform: DB_USER, DB_PASSWORD
+          # Readiness checks the database: a pod that cannot reach it stops
+          # getting traffic but is not restarted.
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 2
+          # Liveness only checks the process. If it checked the database, a DB
+          # outage would restart every replica at once and make things worse.
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          lifecycle:
+            # Give the Service time to remove this pod from its endpoints
+            # before uvicorn stops accepting connections (avoids errors on drain).
+            preStop:
+              exec:
+                command: ["sleep", "5"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 96Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]

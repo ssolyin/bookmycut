@@ -1,0 +1,349 @@
+﻿
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # kubernetes_labels.database_node will be created
+  + resource "kubernetes_labels" "database_node" {
+      + api_version   = "v1"
+      + field_manager = "Terraform"
+      + id            = (known after apply)
+      + kind          = "Node"
+      + labels        = {
+          + "bookmycut/role" = "database"
+        }
+
+      + metadata {
+          + name = "bookmycut-m03"
+        }
+    }
+
+  # kubernetes_namespace.bookmycut will be created
+  + resource "kubernetes_namespace" "bookmycut" {
+      + id                               = (known after apply)
+      + wait_for_default_service_account = false
+
+      + metadata {
+          + generation       = (known after apply)
+          + labels           = {
+              + "app.kubernetes.io/managed-by" = "terraform"
+              + "app.kubernetes.io/part-of"    = "bookmycut"
+              + "environment"                  = "local"
+            }
+          + name             = "bookmycut"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+  # kubernetes_secret.db will be created
+  + resource "kubernetes_secret" "db" {
+      + binary_data_wo                 = (write-only attribute)
+      + data                           = (sensitive value)
+      + data_wo                        = (write-only attribute)
+      + id                             = (known after apply)
+      + type                           = "Opaque"
+      + wait_for_service_account_token = true
+
+      + metadata {
+          + generation       = (known after apply)
+          + labels           = {
+              + "app.kubernetes.io/managed-by" = "terraform"
+              + "app.kubernetes.io/part-of"    = "bookmycut"
+              + "environment"                  = "local"
+            }
+          + name             = "bookmycut-db"
+          + namespace        = "bookmycut"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+  # kubernetes_service.postgres will be created
+  + resource "kubernetes_service" "postgres" {
+      + id                     = (known after apply)
+      + status                 = (known after apply)
+      + wait_for_load_balancer = true
+
+      + metadata {
+          + generation       = (known after apply)
+          + labels           = {
+              + "app.kubernetes.io/managed-by" = "terraform"
+              + "app.kubernetes.io/name"       = "postgres"
+              + "app.kubernetes.io/part-of"    = "bookmycut"
+              + "environment"                  = "local"
+            }
+          + name             = "postgres"
+          + namespace        = "bookmycut"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+
+      + spec {
+          + allocate_load_balancer_node_ports = true
+          + cluster_ip                        = (known after apply)
+          + cluster_ips                       = (known after apply)
+          + external_traffic_policy           = (known after apply)
+          + health_check_node_port            = (known after apply)
+          + internal_traffic_policy           = (known after apply)
+          + ip_families                       = (known after apply)
+          + ip_family_policy                  = (known after apply)
+          + publish_not_ready_addresses       = false
+          + selector                          = {
+              + "app.kubernetes.io/name" = "postgres"
+            }
+          + session_affinity                  = "None"
+          + type                              = "ClusterIP"
+
+          + port {
+              + name        = "postgres"
+              + node_port   = (known after apply)
+              + port        = 5432
+              + protocol    = "TCP"
+              + target_port = "5432"
+            }
+
+          + session_affinity_config (known after apply)
+        }
+    }
+
+  # kubernetes_stateful_set.postgres will be created
+  + resource "kubernetes_stateful_set" "postgres" {
+      + id               = (known after apply)
+      + wait_for_rollout = true
+
+      + metadata {
+          + generation       = (known after apply)
+          + labels           = {
+              + "app.kubernetes.io/managed-by" = "terraform"
+              + "app.kubernetes.io/name"       = "postgres"
+              + "app.kubernetes.io/part-of"    = "bookmycut"
+              + "environment"                  = "local"
+            }
+          + name             = "postgres"
+          + namespace        = "bookmycut"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+
+      + spec {
+          + min_ready_seconds      = 0
+          + pod_management_policy  = (known after apply)
+          + replicas               = "1"
+          + revision_history_limit = (known after apply)
+          + service_name           = "postgres"
+
+          + persistent_volume_claim_retention_policy (known after apply)
+
+          + selector {
+              + match_labels = {
+                  + "app.kubernetes.io/name" = "postgres"
+                }
+            }
+
+          + template {
+              + metadata {
+                  + generation       = (known after apply)
+                  + labels           = {
+                      + "app.kubernetes.io/managed-by" = "terraform"
+                      + "app.kubernetes.io/name"       = "postgres"
+                      + "app.kubernetes.io/part-of"    = "bookmycut"
+                      + "environment"                  = "local"
+                    }
+                  + name             = (known after apply)
+                  + resource_version = (known after apply)
+                  + uid              = (known after apply)
+                }
+              + spec {
+                  + automount_service_account_token  = true
+                  + dns_policy                       = "ClusterFirst"
+                  + enable_service_links             = true
+                  + host_ipc                         = false
+                  + host_network                     = false
+                  + host_pid                         = false
+                  + hostname                         = (known after apply)
+                  + node_name                        = (known after apply)
+                  + node_selector                    = {
+                      + "bookmycut/role" = "database"
+                    }
+                  + restart_policy                   = "Always"
+                  + scheduler_name                   = (known after apply)
+                  + service_account_name             = (known after apply)
+                  + share_process_namespace          = false
+                  + termination_grace_period_seconds = 30
+
+                  + container {
+                      + image                      = "postgres:16-alpine"
+                      + image_pull_policy          = (known after apply)
+                      + name                       = "postgres"
+                      + stdin                      = false
+                      + stdin_once                 = false
+                      + termination_message_path   = "/dev/termination-log"
+                      + termination_message_policy = (known after apply)
+                      + tty                        = false
+
+                      + env {
+                          + name  = "POSTGRES_DB"
+                          + value = "bookmycut"
+                        }
+                      + env {
+                          + name = "POSTGRES_USER"
+
+                          + value_from {
+                              + secret_key_ref {
+                                  + key  = "DB_USER"
+                                  + name = "bookmycut-db"
+                                }
+                            }
+                        }
+                      + env {
+                          + name = "POSTGRES_PASSWORD"
+
+                          + value_from {
+                              + secret_key_ref {
+                                  + key  = "DB_PASSWORD"
+                                  + name = "bookmycut-db"
+                                }
+                            }
+                        }
+                      + env {
+                          + name  = "PGDATA"
+                          + value = "/var/lib/postgresql/data/pgdata"
+                        }
+
+                      + liveness_probe {
+                          + failure_threshold     = 6
+                          + initial_delay_seconds = 20
+                          + period_seconds        = 10
+                          + success_threshold     = 1
+                          + timeout_seconds       = 1
+
+                          + exec {
+                              + command = [
+                                  + "sh",
+                                  + "-c",
+                                  + "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\"",
+                                ]
+                            }
+                        }
+
+                      + port {
+                          + container_port = 5432
+                          + protocol       = "TCP"
+                        }
+
+                      + readiness_probe {
+                          + failure_threshold = 3
+                          + period_seconds    = 5
+                          + success_threshold = 1
+                          + timeout_seconds   = 1
+
+                          + exec {
+                              + command = [
+                                  + "sh",
+                                  + "-c",
+                                  + "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\"",
+                                ]
+                            }
+                        }
+
+                      + resources {
+                          + limits   = {
+                              + "cpu"    = "500m"
+                              + "memory" = "512Mi"
+                            }
+                          + requests = {
+                              + "cpu"    = "100m"
+                              + "memory" = "128Mi"
+                            }
+                        }
+
+                      + volume_mount {
+                          + mount_path        = "/var/lib/postgresql/data"
+                          + mount_propagation = "None"
+                          + name              = "data"
+                          + read_only         = false
+                        }
+                    }
+
+                  + image_pull_secrets (known after apply)
+
+                  + readiness_gate (known after apply)
+                }
+            }
+
+          + volume_claim_template {
+              + metadata {
+                  + generation       = (known after apply)
+                  + name             = "data"
+                  + namespace        = "default"
+                  + resource_version = (known after apply)
+                  + uid              = (known after apply)
+                }
+              + spec {
+                  + access_modes       = [
+                      + "ReadWriteOnce",
+                    ]
+                  + storage_class_name = (known after apply)
+                  + volume_mode        = (known after apply)
+                  + volume_name        = (known after apply)
+
+                  + resources {
+                      + requests = {
+                          + "storage" = "1Gi"
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+  # random_password.db will be created
+  + resource "random_password" "db" {
+      + bcrypt_hash = (sensitive value)
+      + id          = (known after apply)
+      + length      = 24
+      + lower       = true
+      + min_lower   = 0
+      + min_numeric = 0
+      + min_special = 0
+      + min_upper   = 0
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+    }
+
+Plan: 6 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + db_host        = "postgres.bookmycut.svc.cluster.local"
+  + db_password    = (sensitive value)
+  + db_secret_name = "bookmycut-db"
+  + namespace      = "bookmycut"
+random_password.db: Creating...
+kubernetes_labels.database_node: Creating...
+kubernetes_namespace.bookmycut: Creating...
+kubernetes_namespace.bookmycut: Creation complete after 1s [id=bookmycut]
+kubernetes_service.postgres: Creating...
+kubernetes_labels.database_node: Creation complete after 1s [id=apiVersion=v1,kind=Node,name=bookmycut-m03]
+kubernetes_service.postgres: Creation complete after 0s [id=bookmycut/postgres]
+random_password.db: Creation complete after 1s [id=none]
+kubernetes_secret.db: Creating...
+kubernetes_secret.db: Creation complete after 0s [id=bookmycut/bookmycut-db]
+kubernetes_stateful_set.postgres: Creating...
+kubernetes_stateful_set.postgres: Still creating... [00m10s elapsed]
+kubernetes_stateful_set.postgres: Still creating... [00m20s elapsed]
+kubernetes_stateful_set.postgres: Creation complete after 25s [id=bookmycut/postgres]
+
+Apply complete! Resources: 6 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+db_host = "postgres.bookmycut.svc.cluster.local"
+db_password = <sensitive>
+db_secret_name = "bookmycut-db"
+namespace = "bookmycut"
