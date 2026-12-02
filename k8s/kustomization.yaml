@@ -12,4 +12,4 @@ images:
   # The version running in the cluster is whatever this says — a deploy is a
   # commit that changes newTag to an image sha built by CI. Rollback = revert.
   - name: ghcr.io/ssolyin/bookmycut
-    newTag: latest
+    newTag: f9b65383a943c318163ce519bd9f0a914ba03578
