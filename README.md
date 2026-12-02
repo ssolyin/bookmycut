@@ -108,9 +108,19 @@ minikube service bookmycut -n bookmycut -p bookmycut
 ### 5. Teardown
 
 ```powershell
-kubectl delete -k k8s
-terraform -chdir=terraform destroy
-minikube delete -p bookmycut
+.\scripts\teardown.ps1                 # app, Terraform resources, leftover volume data
+.\scripts\teardown.ps1 -DeleteCluster  # ...and the minikube cluster too
+```
+
+`terraform destroy` alone is not enough on minikube: the storage provisioner keeps the
+PostgreSQL files on the node and reuses them for the next volume, so a re-apply would
+start the database with the old password. The script cleans that up too.
+
+### 6. Rolling update and rollback under traffic
+
+```powershell
+.\scripts\rollout-demo.ps1 -Action apply   # deploy the sha pinned in k8s/kustomization.yaml
+.\scripts\rollout-demo.ps1 -Action undo    # kubectl rollout undo
 ```
 
 ## Configuration
