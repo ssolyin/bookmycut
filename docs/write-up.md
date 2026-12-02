@@ -100,6 +100,14 @@ any test ran, so no `junit.xml` existed for the upload step to pick up. The step
 pushed image `b17bce8`, the one deployed now). That second run was first cancelled
 mid-test when the two merges landed seconds apart; I re-ran it and it went green.
 
+A second, unplanned red run: [46922883003](https://github.com/ssolyin/bookmycut/actions/runs/46922883003)
+was a `pull_request` run for PR 2 that GitHub started *after* PR 2 had been merged. It got
+a read-only token, so writing the buildx cache failed with `cache write denied: token
+has no writable scopes`, even though lint, tests and the build itself were fine. Fix
+(commit 811a073): `cache-to: ...,ignore-error=true`. The cache is an optimisation and
+must never fail a build. PR 4's run [46925874704](https://github.com/ssolyin/bookmycut/actions/runs/46925874704)
+is green with it.
+
 Known warning: GitHub reports that some actions (`setup-terraform@v3`, `upload-artifact@v4`,
 docker actions) still target Node 20 and are forced onto Node 24. They work; bumping
 them to Node 24 majors is a follow-up.
